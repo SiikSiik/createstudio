@@ -49,6 +49,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:22px;padding:8px
 .bgpick input[type=color]{width:56px;flex:none}
 .bgpick input[type=text]{flex:1;min-width:0;height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--panel-2);color:var(--ink);padding:0 12px;font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
 #anim{position:absolute;inset:0}
+.gradGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3;overflow:visible}
+.gradGuide.on{opacity:1}
+.gd-halo{stroke:rgba(0,0,0,.5);stroke-width:3.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gd-line{stroke:#fff;stroke-width:1.25;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.gd-s{fill:rgba(20,20,40,.7);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.gd-e{fill:#fff;stroke:rgba(0,0,0,.5);stroke-width:1;vector-effect:non-scaling-stroke}
 .scrub{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:12px;align-items:center;margin-top:14px}
 .scrub output{font-size:12.5px;font-weight:600;color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
@@ -104,7 +110,8 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:7px}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true],.seg button[aria-pressed=true]:hover{color:#fff}
 .seg-ind{position:absolute;z-index:0;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--acc);box-shadow:0 1px 4px color-mix(in srgb,var(--acc) 45%,transparent);pointer-events:none;transition:left .3s cubic-bezier(.4,0,.2,1),top .3s cubic-bezier(.4,0,.2,1),width .3s cubic-bezier(.4,0,.2,1),height .3s cubic-bezier(.4,0,.2,1),opacity .15s}
-.seg.tpltabs{display:flex;width:100%}
+.seg.tpltabs,.seg.full{display:flex;width:100%}
+.seg.full button{flex:1;padding:8px 4px;font-size:13px}
 .tpltabs button{flex:1;padding:8px 4px;font-size:13px}
 /* 체크박스: 토글 행 */
 .chk{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:10px;background:var(--panel-2);border-radius:11px;padding:9px 13px;font-size:13px;font-weight:600;margin:10px 0 0;min-height:44px;cursor:pointer}
@@ -147,6 +154,23 @@ details.adv[open] summary::after{transform:rotate(-135deg)}
 .ease-card[aria-checked=true] .gb{stroke:rgba(255,255,255,.45)}
 .ease-card[aria-checked=true] .dt{fill:#fff}
 #ecolAuto{white-space:nowrap;padding:0 6px!important}
+.size-field{display:flex;align-items:center;grid-column:2/-1;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:0 11px;min-height:38px}
+.size-field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:8px 0;text-align:right;outline:none;-moz-appearance:textfield;width:auto;min-height:0;height:auto}
+.size-field input::-webkit-outer-spin-button,.size-field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.size-field:focus-within{border-color:var(--acc)}
+.size-field span{font-size:12px;color:var(--dim);margin-left:6px}
+.linkpair{position:relative}
+.lp-lock{position:absolute;left:44px;top:11px;height:28px;width:28px;display:grid;place-items:center;min-height:0;padding:0;border:0;background:transparent;color:var(--dim);cursor:pointer;z-index:1}
+.lp-lock svg{width:18px;height:18px;display:block;position:relative;z-index:1;padding:2px;box-sizing:content-box;background:var(--panel);border-radius:50%}
+.lp-lock .lk-on{display:none}
+.lp-lock.on .lk-on{display:block}.lp-lock.on .lk-off{display:none}
+.lp-lock::before{content:"";position:absolute;left:0;right:50%;top:0;bottom:0;border:1.5px solid var(--line2);border-left:0;border-radius:0 7px 7px 0}
+.lp-lock.on{color:var(--acc)}.lp-lock.on::before{border-color:var(--acc)}
+.opt-chips{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;min-width:0}
+.row.chiprow output{display:none}
+.opt-chip{min-height:0;height:auto;padding:7px 13px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.opt-chip:hover{color:var(--ink)}
+.opt-chip[aria-checked=true],.opt-chip[aria-checked=true]:hover{background:var(--acc);border-color:var(--acc);color:#fff}
 .icon-btn{width:38px;padding:0;display:grid;place-items:center}
 .icon-btn svg{width:22px;height:22px}
 .bez-wrap{margin-top:10px;margin-bottom:16px}
@@ -185,6 +209,49 @@ details.adv[open] summary::after{transform:rotate(-135deg)}
 .cp-hexrow input:focus{outline:0;border-color:var(--acc)}
 .cp-f span{display:block;font-size:11px;font-weight:700;color:var(--dim);margin-top:5px}
 .byGraph{display:none!important}
+.tpltabs.sub{margin-top:8px}
+#tabGrp{border:0;background:none;padding:0}
+#gemPanel{display:none}
+.gemMode #gemPanel{display:block}
+.gemMode aside.panel>.grp:not(#tabGrp):not(#outGrp){display:none}
+.gemMode #syncRow{display:none}
+.gg-bar{position:relative;height:32px;margin:30px 0 10px;border-radius:8px;border:1px solid var(--line2);cursor:copy;background:repeating-conic-gradient(#d4d4d6 0 25%,#fff 0 50%) 0 0/10px 10px;background-clip:padding-box}
+/* 제목 줄: 왼쪽 제목 / 오른쪽 자동·켜기·끄기 칩. 모양 줄: 왼쪽 라벨 / 오른쪽 선형·윤곽 칩 */
+#gGradMode{display:flex;margin:0;gap:0}
+#gGradMode label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#gGradMode .opt-chips{grid-column:auto;flex-wrap:nowrap;justify-content:flex-end}
+#gGradShapeRow{grid-template-columns:minmax(0,1fr) auto}
+#gGradShapeRow .opt-chips{grid-column:2;flex-wrap:nowrap;justify-content:flex-end}
+.gg-fill{position:absolute;inset:0;border-radius:7px;pointer-events:none}
+#gradGrp .row{margin:8px 0}
+.gg-pin{position:absolute;top:-27px;width:24px;height:26px;margin-left:-12px;cursor:grab;touch-action:none;--pc:#fff;z-index:1}
+.gg-pin.sel{--pc:var(--acc);z-index:2}
+.gg-pin:active{cursor:grabbing}
+.gg-pin i{display:block;width:24px;height:22px;border-radius:7px;border:3px solid var(--pc);box-shadow:0 1px 3px rgba(0,0,0,.28);background-clip:padding-box}
+.gg-pin::after{content:"";position:absolute;left:7px;top:21px;border:5px solid transparent;border-top:6px solid var(--pc);border-bottom:0}
+.gg-sh{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px;font-size:13px;font-weight:700}
+.gg-add{min-height:0;width:28px;height:28px;padding:0;border:0;border-radius:8px;font-size:20px;line-height:1;color:var(--mute)}
+.gg-tools{display:flex;align-items:center;gap:2px}
+.gg-reset svg{display:block;margin:auto}
+.gg-reset:disabled{opacity:.3;cursor:default}
+.gg-add:hover{background:var(--panel-2);color:var(--ink)}
+.gg-row{display:grid;grid-template-columns:62px minmax(0,1fr) 62px 28px;gap:6px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:10px;cursor:default}
+.gg-row.sel{background:var(--chip-bg)}
+.gg-n,.gg-col{display:flex;align-items:center;gap:6px;height:34px;border-radius:8px;background:var(--panel-2);padding:0 8px;color:var(--ink)}
+.gg-row.sel .gg-n,.gg-row.sel .gg-col{background:var(--panel)}
+.gg-n input{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:600 13px/1 inherit;font-variant-numeric:tabular-nums;padding:0;outline:0;-moz-appearance:textfield}
+.gg-n input::-webkit-outer-spin-button,.gg-n input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gg-n span{font-size:12px;color:var(--mute)}
+.gg-col input[type=color]{flex:none;width:20px;height:20px;padding:0;border-radius:6px;border:1px solid var(--line2)}
+.gg-col input[type=color]::-webkit-color-swatch{border-radius:5px}
+.gg-col input[type=text]{flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:0;outline:0;font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
+.gg-n:focus-within,.gg-col:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.gg-rm{min-height:0;width:28px;height:28px;padding:0;border:0;border-radius:8px;font-size:18px;line-height:1;color:var(--mute);background:none}
+.gg-rm:hover:not(:disabled){background:var(--panel-2);color:var(--ink)}
+#ggRows.noalpha .gg-row>.gg-n:nth-child(3){opacity:.4;pointer-events:none}
+#gGradBody.off{opacity:.4;pointer-events:none}
+.row.hexrow{grid-template-columns:7.5em 56px minmax(0,1fr)}
+.row.hexrow input[type=text]{min-width:0;height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--panel-2);color:var(--ink);padding:0 12px;font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 .toast{font-size:12.5px;font-weight:600;color:var(--acc2);min-height:1.4em}
 </style>
@@ -194,37 +261,48 @@ details.adv[open] summary::after{transform:rotate(-135deg)}
 </header>
 <main>
   <section>
-    <div class="stage" id="stage"><div id="anim"></div></div>
+    <div class="stage" id="stage"><div id="anim"></div><svg class="gradGuide" id="gradGuide" viewBox="0 0 512 512" preserveAspectRatio="none" aria-hidden="true"></svg></div>
     <div class="scrub"><input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="재생 위치"><output id="oScrub">0프레임</output></div>
     <div class="bar">
-      <div class="seg" role="group" aria-label="배경">
-        <button data-bg="dark" aria-pressed="true">어둡게</button><button data-bg="light" aria-pressed="false">밝게</button><button data-bg="check" aria-pressed="false">투명</button><button data-bg="custom" aria-pressed="false">직접 입력</button>
-      </div>
       <div class="seg" role="group" aria-label="미리보기 렌더러">
         <button data-r="canvas" aria-pressed="true">Canvas</button><button data-r="svg" aria-pressed="false">SVG</button>
       </div>
       <button id="play" class="icon-btn" type="button" aria-label="일시정지" title="일시정지"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1"/><rect x="13.4" y="5" width="3.6" height="14" rx="1"/></svg></button>
       <span class="meta" id="meta">…</span>
     </div>
-    <div class="bgpick" id="bgPick" hidden>
-      <input type="color" id="bgColor" value="#f4f1eb" aria-label="배경색 고르기">
-      <input type="text" id="bgHex" value="#f4f1eb" maxlength="7" spellcheck="false" autocomplete="off" aria-label="배경색 HEX 값">
-    </div>
     <div class="bar">
       <button class="pri" id="save" hidden>JSON 저장</button>
       <button id="copy">JSON 복사</button>
       <button id="saveAll" type="button">전체 저장 (zip · 5개)</button>
       <button id="mp4" type="button">MP4 저장</button>
+      <button id="loadJson" type="button" title="Flipi에서 저장한 JSON을 불러와 그때의 설정을 되살려요">JSON 불러오기</button><input type="file" id="loadJsonFile" accept=".json,application/json" hidden>
       <span class="toast" id="toast" role="status"></span>
     </div>
   </section>
 
   <aside class="panel">
-    <div class="grp">
-    <div class="seg tpltabs" role="group" aria-label="템플릿">
-      <button data-tpl="base" aria-pressed="true">기본</button><button data-tpl="bronze" aria-pressed="false">브론즈</button><button data-tpl="silver" aria-pressed="false">실버</button><button data-tpl="gold" aria-pressed="false">골드</button><button data-tpl="platinum" aria-pressed="false">플래티넘</button>
+    <div class="grp" id="tabGrp">
+    <div class="seg tpltabs" id="topTabs" role="group" aria-label="종류">
+      <button data-tpl="base" aria-pressed="true">기본</button><button data-top="level" aria-pressed="false">레벨업</button><button data-top="gem" aria-pressed="false">보석</button>
+    </div>
+    <div class="seg tpltabs sub" id="subTabs" role="group" aria-label="레벨업 등급" hidden>
+      <button data-tpl="bronze" aria-pressed="false">브론즈</button><button data-tpl="silver" aria-pressed="false">실버</button><button data-tpl="gold" aria-pressed="false">골드</button><button data-tpl="platinum" aria-pressed="false">플래티넘</button>
     </div>
     <label class="chk" id="syncRow"><input type="checkbox" id="syncAll" checked> 실버~플래티넘 같이 적용</label>
+    </div>
+
+    <div class="grp" id="outGrp">
+    <div class="grp-head"><h4>캔버스</h4></div>
+    <div class="row chiprow" id="sizeRow"><label>크기</label><div class="opt-chips" id="sizeChips" role="radiogroup" aria-label="캔버스 크기"></div></div>
+    <div class="row" id="sizeInRow"><label for="size">직접 입력</label><div class="size-field"><input type="number" id="size" min="64" max="2048" step="1" value="1024" inputmode="numeric" aria-label="캔버스 크기 직접 입력"><span>px</span></div></div>
+    <div class="row" id="bgRow"><label>배경</label><span></span><span></span></div>
+    <div class="seg full" role="group" aria-label="배경">
+      <button data-bg="dark" aria-pressed="true">어둡게</button><button data-bg="light" aria-pressed="false">밝게</button><button data-bg="check" aria-pressed="false">투명</button><button data-bg="custom" aria-pressed="false">직접 입력</button>
+    </div>
+    <div class="bgpick" id="bgPick" hidden>
+      <input type="color" id="bgColor" value="#f4f1eb" aria-label="배경색 고르기">
+      <input type="text" id="bgHex" value="#f4f1eb" maxlength="7" spellcheck="false" autocomplete="off" aria-label="배경색 HEX 값">
+    </div>
     </div>
 
     <div class="grp">
@@ -235,6 +313,9 @@ details.adv[open] summary::after{transform:rotate(-135deg)}
     </div>
     <label class="chk"><input type="checkbox" id="mirror"> 뒷면 = 앞면 반전</label>
     <div class="row"><label for="ecol">옆면 색</label><input type="color" id="ecol" value="#a8740f" aria-label="옆면 색" ><button id="ecolAuto" type="button" style="min-height:36px;padding:0 10px">자동</button></div>
+    <label class="chk"><input type="checkbox" id="edge" checked> 외곽선 따라 옆면 만들기</label>
+    <div class="row"><label for="thick">두께</label><input type="range" id="thick" min="1" max="20" step="0.5" value="6"><output id="oThick"></output></div>
+    <div class="row"><label for="fill">뱃지 크기</label><input type="range" id="fill" min="40" max="95" step="1" value="64"><output id="oFill"></output></div>
     </div>
 
     <div id="secIntro" class="grp">
@@ -295,14 +376,52 @@ details.adv[open] summary::after{transform:rotate(-135deg)}
     <div class="row"><label for="confT">터지는 타이밍</label><input type="range" id="confT" min="-0.5" max="1" step="0.05" value="0"><output id="oConfT"></output></div>
     </div>
 
-    <details class="adv grp"><summary>고급 · 출력, 옆면 두께</summary><div class="adv-body">
-    <div class="row"><label for="size">캔버스</label><select id="size"><option>256</option><option>512</option><option selected>1024</option></select><output>px</output></div>
-    <div class="row"><label for="fill">뱃지 크기</label><input type="range" id="fill" min="40" max="95" step="1" value="64"><output id="oFill"></output></div>
-    <div class="row"><label for="res">이미지 배율</label><select id="res"><option value="1" selected>1x · 가벼움</option><option value="1.5">1.5x</option><option value="2">2x · 선명함</option></select><span></span></div>
-    <div class="row"><label for="fps">FPS</label><select id="fps"><option selected>30</option><option>60</option></select><span></span></div>
-    <label class="chk"><input type="checkbox" id="edge" checked> 외곽선 따라 옆면 만들기</label>
-    <div class="row"><label for="thick">두께</label><input type="range" id="thick" min="1" max="20" step="0.5" value="6"><output id="oThick"></output></div>
+    <details class="adv grp"><summary>고급 · 출력</summary><div class="adv-body">
+    <div class="row"><label for="res">이미지 배율</label><select id="res"><option value="1" selected title="가벼움">1x</option><option value="1.5">1.5x</option><option value="2" title="선명함">2x</option></select><span></span></div>
+    <div class="row"><label for="fps">FPS</label><select id="fps"><option value="30" selected>30fps</option><option value="60">60fps</option></select><span></span></div>
     </div></details>
+
+    <div id="gemPanel">
+    <div class="grp">
+    <div class="grp-head"><h4>회전</h4></div>
+    <div class="row"><label for="gTurns">회전 수</label><input type="range" id="gTurns" min="1" max="4" step="1" value="2"><output id="oGTurns"></output></div>
+    <div class="row"><label for="gSpin">회전 시간</label><input type="range" id="gSpin" min="1" max="6" step="0.1" value="3"><output id="oGSpin"></output></div>
+    <div class="row"><label for="gHold">멈춤 시간</label><input type="range" id="gHold" min="0" max="2" step="0.1" value="0.8"><output id="oGHold"></output></div>
+    <div class="row"><label for="gFps">프레임 속도</label><select id="gFps"><option value="30" selected>30fps</option><option value="60" title="더 부드러움">60fps</option></select><span></span></div>
+    <div id="gemEaseSlot"></div>
+    </div>
+    <div class="grp">
+    <div class="grp-head"><h4>모양</h4></div>
+    <div class="row"><label for="gTilt">위아래 기울기</label><input type="range" id="gTilt" min="0" max="35" step="1" value="0"><output id="oGTilt"></output></div>
+    <div class="linkpair">
+    <div class="lp-rows">
+    <div class="row"><label for="gH" title="세로 길이">높이</label><input type="range" id="gH" min="0.6" max="1.2" step="0.02" value="1"><output id="oGH"></output></div>
+    <div class="row"><label for="gW" title="가로 길이">너비</label><input type="range" id="gW" min="0.6" max="1.3" step="0.02" value="1"><output id="oGW"></output></div>
+    </div>
+    <button class="lp-lock" id="gRatioLock" type="button" aria-pressed="false" title="비율 고정 꺼짐 (높이·너비 따로 수정)" aria-label="비율 고정"><svg class="lk-on" viewBox="0 0 24 24" fill="currentColor"><path d="M18.3638 15.5355L16.9496 14.1213L18.3638 12.7071C20.3164 10.7545 20.3164 7.58866 18.3638 5.63604C16.4112 3.68341 13.2453 3.68341 11.2927 5.63604L9.87849 7.05025L8.46428 5.63604L9.87849 4.22182C12.6122 1.48815 17.0443 1.48815 19.778 4.22182C22.5117 6.95549 22.5117 11.3876 19.778 14.1213L18.3638 15.5355ZM15.5353 18.364L14.1211 19.7782C11.3875 22.5118 6.95531 22.5118 4.22164 19.7782C1.48797 17.0445 1.48797 12.6123 4.22164 9.87868L5.63585 8.46446L7.05007 9.87868L5.63585 11.2929C3.68323 13.2455 3.68323 16.4113 5.63585 18.364C7.58847 20.3166 10.7543 20.3166 12.7069 18.364L14.1211 16.9497L15.5353 18.364ZM14.8282 7.75736L16.2425 9.17157L9.17139 16.2426L7.75717 14.8284L14.8282 7.75736Z"></path></svg><svg class="lk-off" viewBox="0 0 24 24" fill="currentColor"><path d="M17 17H22V19H19V22H17V17ZM7 7H2V5H5V2H7V7ZM18.364 15.5355L16.9497 14.1213L18.364 12.7071C20.3166 10.7545 20.3166 7.58866 18.364 5.63604C16.4113 3.68342 13.2455 3.68342 11.2929 5.63604L9.87868 7.05025L8.46447 5.63604L9.87868 4.22183C12.6123 1.48816 17.0445 1.48816 19.7782 4.22183C22.5118 6.9555 22.5118 11.3877 19.7782 14.1213L18.364 15.5355ZM15.5355 18.364L14.1213 19.7782C11.3877 22.5118 6.9555 22.5118 4.22183 19.7782C1.48816 17.0445 1.48816 12.6123 4.22183 9.87868L5.63604 8.46447L7.05025 9.87868L5.63604 11.2929C3.68342 13.2455 3.68342 16.4113 5.63604 18.364C7.58866 20.3166 10.7545 20.3166 12.7071 18.364L14.1213 16.9497L15.5355 18.364ZM14.8284 7.75736L16.2426 9.17157L9.17157 16.2426L7.75736 14.8284L14.8284 7.75736Z"></path></svg></button>
+    </div>
+    <div class="row"><label for="gDepth">두께</label><input type="range" id="gDepth" min="0.2" max="1" step="0.02" value="0.5"><output id="oGDepth"></output></div>
+    <div class="row"><label for="gRad">모서리 둥글기</label><input type="range" id="gRad" min="0" max="30" step="1" value="30"><output id="oGRad"></output></div>
+    <div class="row"><label for="gTable">윗면 크기</label><input type="range" id="gTable" min="0.3" max="0.8" step="0.02" value="0.56"><output id="oGTable"></output></div>
+    </div>
+    <div class="grp">
+    <div class="grp-head"><h4>색</h4></div>
+    <div class="row hexrow"><label for="gColor">보석 색</label><input type="color" id="gColor" value="#8a78f0" aria-label="보석 색"><input type="text" id="gHex" value="#8a78f0" maxlength="7" spellcheck="false" autocomplete="off" aria-label="보석 색 HEX 값"></div>
+    <div class="row"><label for="gLight">빛 대비</label><input type="range" id="gLight" min="0.2" max="1.4" step="0.05" value="0.8"><output id="oGLight"></output></div>
+    <p class="note" style="margin-top:6px">면마다 빛을 받는 각도가 달라서 돌 때 옆면의 밝기가 바뀌어요. 미리보기 배경은 왼쪽 위 배경 버튼으로 바꿔요.</p>
+    </div>
+    <div class="grp" id="gradGrp">
+    <div class="grp-head"><h4>가운데 그라디언트</h4><div class="row" id="gGradMode"><label for="gGrad">가운데 그라디언트 사용</label><select id="gGrad"><option value="1" selected>켜기</option><option value="0">끄기</option></select><span></span></div></div>
+    <div class="row" id="gGradShapeRow"><label for="gGradShape">모양</label><select id="gGradShape"><option value="line" selected title="한 방향(각도)으로 칠해져요">선형</option><option value="shape" title="윗면 테두리에서 가운데로, 보석 모양을 따라 칠해져요">윤곽</option></select><span></span></div>
+    <div id="gGradBody">
+      <div class="gg-bar" id="ggBar" title="빈 곳을 누르면 색 지점이 추가돼요"><div class="gg-fill" id="ggFill"></div><div id="ggPins"></div></div>
+      <div class="row" id="gGradAngRow"><label for="gGradAng" title="0°는 위→아래, 90°는 왼쪽→오른쪽, 180°는 아래→위">각도</label><input type="range" id="gGradAng" min="0" max="355" step="5" value="30"><output id="oGGradAng"></output></div>
+      <div class="gg-sh"><b>색 지점</b><span class="gg-tools"><button type="button" class="gg-add gg-reset" id="ggReset" aria-label="보석 색에 맞춰 되돌리기" title="보석 색에 맞춰 되돌리기" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button><button type="button" class="gg-add" id="ggAdd" aria-label="색 지점 추가" title="색 지점 추가">+</button></span></div>
+      <div id="ggRows"></div>
+      <p class="note" id="ggNote" style="margin-top:6px"></p>
+    </div>
+    </div>
+    </div>
   </aside>
 </main>
 
@@ -333,7 +452,7 @@ const CTL=[...new Set([...ROTK,...INTK,...LVLK,"mirror","wind","windT"])];
 const rot0={bez:"0.84,0,0.21,1.3",turns:"1",spin:"2.5",totalT:"4.8",hold:"0.8",axisTilt:"25",tension:"65",over:"65",dwell:"15",dir:"1",shine:true,conf:true,confN:"40",confT:"0"};
 const int0={introT:"0.75",introTilt:"30",introSpin:true,introTurns:"1",introPause:"0.4"};
 const lvl0={tpushT:"0.8",tpushS:"35",tpop:"15",tpause:"0.5",tchg:"1",lease:"curve",ltension:"65",lover:"40",ldwell:"15"};
-const st={renderer:"canvas",mode:"coin",bg:"dark",json:null,anim:null,playing:true,fname:"badge",view:"play",angleJson:null,cur:"base",sync:true,
+const st={renderer:"canvas",mode:"coin",bg:"dark",json:null,anim:null,playing:true,fname:"badge",view:"play",angleJson:null,cur:"base",gem:false,gemCfg:{ease:"bezier",bez:"0.65,0.05,0.36,1.24"},sync:true,
   tpl:{
     base:{item:pngItem(PNG_IMG.bl),back:pngItem(PNG_IMG.bk),color:"#3f7dd0",fl:"기본 앞면",bl:"기본 뒷면",cfg:{...rot0,...int0,...lvl0,turns:"2",spin:"4",axisTilt:"0",over:"50",intro:false,mirror:false,ease:"bezier",bez:"0.28,1.03,0.51,1.07",wind:"25",windT:"0.5"}},
     bronze:{item:pngItem(PNG_IMG.br),back:null,color:"#e18262",fl:"브론즈",bl:"",cfg:{...rot0,...int0,...lvl0,spin:"3",introTurns:"0.5",intro:true,mirror:true,ease:"curve",wind:"0",windT:"0.5"}},
@@ -343,6 +462,34 @@ const st={renderer:"canvas",mode:"coin",bg:"dark",json:null,anim:null,playing:tr
   }};
 // 회전 카드 "전체 초기화"용: 처음 설정을 탭별로 복사해 둠
 const DEF=Object.fromEntries(Object.entries(st.tpl).map(([k,t])=>[k,{...t.cfg}]));
+// ── 내보내는 JSON 안에 설정을 같이 넣고, 그 JSON을 다시 불러오면 값을 되살림 ──
+// Lottie 표준 필드인 meta.d(설명 문자열)에 "flipi-settings " + JSON 으로 넣음 → 플레이어·검증기는 그냥 지나가요
+const FMETA="flipi-settings ";
+const ORIG=Object.fromEntries(KEYS.map(k=>[k,{item:st.tpl[k].item,back:st.tpl[k].back}])); // 처음 들어 있던 기본 이미지(바뀐 이미지만 JSON에 담으려고)
+const encItem=it=>it?(it.png?{png:it.png,w:it.w,h:it.h}:{svg:it.svg}):null;
+function canvasSnap(coin){
+  const g=id=>$dom(id).value,bg=document.querySelector("[data-bg][aria-pressed=true]");
+  const o={size:+g("size"),bg:bg?bg.dataset.bg:"dark",bgColor:g("bgColor"),edge:$dom("edge").checked,thick:g("thick"),fill:g("fill")};
+  if(coin){o.res=g("res");o.fps=g("fps")}
+  return o;
+}
+function tabSnap(k){
+  const t=st.tpl[k],o={cfg:{...t.cfg},color:t.color||null,fl:t.fl,bl:t.bl};
+  if(t.item!==ORIG[k].item)o.item=encItem(t.item);
+  if(t.back!==ORIG[k].back)o.back=encItem(t.back);
+  return o;
+}
+function flipiMeta(kind,key){
+  let p;
+  if(kind==="gem"){
+    const vals={};GEM_IDS.forEach(id=>{vals[id]=$dom(id).value});
+    p={v:1,t:"gem",vals,color:$dom("gColor").value,ease:st.gemCfg.ease,bez:st.gemCfg.bez,grad:gemGradIO?gemGradIO.get():null,canvas:canvasSnap(false)};
+  }else{
+    const i=KEYS.indexOf(key);p={v:1,t:"coin",tab:key,...tabSnap(key),canvas:canvasSnap(true)};
+    if(i>=2){const q=tabSnap(KEYS[i-1]);p.prev={tab:KEYS[i-1],color:q.color,fl:q.fl};if(q.item)p.prev.item=q.item} // 등급 전환은 앞 등급 코인도 쓰므로 같이 담음
+  }
+  return{g:"Flipi",d:FMETA+JSON.stringify(p)};
+}
 let prevTurns=null,rotResetting=false;
 
 function svgSize(txt){
@@ -460,7 +607,7 @@ async function build(opts={}){
   const FRONT=TR?opts.coins.from:opts.front,BACK=TR?opts.coins.to:opts.back;
   // 뒷면을 앞면 좌우 반전으로 쓰는 옵션(전환은 각 코인이 자기 앞면의 반전을 뒷면으로 씀)
   const MIR=!!$("mirror").checked;
-  const W=+$("size").value,H=W,fps=+$("fps").value,fill=+$("fill").value/100;
+  const W=canvasPx(),H=W,fps=+$("fps").value,fill=+$("fill").value/100;
   const R=+$("res").value;const g=$;const turns=+g("turns").value,dir=+$("dir").value,mode="coin";
   // 인트로: 밑에서 위로 튀어 올라옴(+선택 회전). 단일 뱃지와 등급 전환에 붙고 각도 보기에는 없음
   // 등급 전환은 공통 인트로 대신 전용 인트로(이전 등급이 천천히 뒤로 물러남)를 씀
@@ -720,7 +867,34 @@ async function build(opts={}){
     }
     layers.push(...cl);
   }
-  return{v:"5.7.4",fr:fps,ip:0,op:op+1,w:W,h:H,nm:opts.name||st.fname+"-spin",ddd:0,assets,layers,markers:[]};
+  pruneKeys(layers);
+  return{v:"5.7.4",fr:fps,ip:0,op:op+1,w:W,h:H,nm:opts.name||st.fname+"-spin",ddd:0,assets,layers,markers:[],...(!AN&&KEYS.includes(opts.name)?{meta:flipiMeta("coin",opts.name)}:{})};
+}
+// 키프레임 정리: 매 프레임 찍힌 선형 키프레임 중, 앞뒤 키프레임을 직선으로 이은 값과 허용 오차 안에서 같은 것은 뺌.
+// 위치 0.15px · 크기 0.1% · 투명도 0.5 · 회전 0.05° 이내라 눈으로 구분되지 않음. 선형이 아니거나 홀드 키프레임이 섞인 속성은 건드리지 않음.
+function pruneKeys(layers){
+  const TOL={p:.15,s:.1,o:.5,r:.05};
+  const lin=k=>!k.h&&Array.isArray(k.s)&&k.i&&k.o&&[].concat(k.i.x)[0]===1&&[].concat(k.i.y)[0]===1&&[].concat(k.o.x)[0]===0&&[].concat(k.o.y)[0]===0;
+  for(const l of layers){
+    for(const key in TOL){
+      const pr=l.ks&&l.ks[key];
+      if(!pr||!pr.a||!Array.isArray(pr.k)||pr.k.length<3)continue;
+      const kf=pr.k,n=kf.length;
+      if(!kf.slice(0,n-1).every(lin)||!Array.isArray(kf[n-1].s))continue;
+      const keep=new Array(n).fill(false);keep[0]=keep[n-1]=true;
+      const st=[[0,n-1]];
+      while(st.length){
+        const[a,b]=st.pop(),A=kf[a],B=kf[b];let md=-1,mi=-1;
+        for(let i=a+1;i<b;i++){
+          const u=(kf[i].t-A.t)/(B.t-A.t);let d=0;
+          for(let c=0;c<kf[i].s.length;c++)d=Math.max(d,Math.abs(A.s[c]+(B.s[c]-A.s[c])*u-kf[i].s[c]));
+          if(d>md){md=d;mi=i}
+        }
+        if(md>TOL[key]){keep[mi]=true;st.push([a,mi],[mi,b])}
+      }
+      pr.k=kf.filter((_,i)=>keep[i]);
+    }
+  }
 }
 
 // 이징: 프리셋 5개 + 베지어 그래프 편집(cubic-bezier x1,y1,x2,y2). 텐션=뒤집기마다 같은 곡선 반복+사이 멈춤, 나머지=전체 회전에 한 번
@@ -760,7 +934,7 @@ function presetSel(){const m=$dom("ease").value,b=curBez();return PRE.findIndex(
   // 슬라이더로 미세 조정(알아보기 쉬운 3개): 출발 세기=y1(음수면 시작 때 뒤로 돎), 멈춤 부드러움=1−x2, 끝 넘김=y2−1. 건드린 값만 바꿈
   [0,1,2].forEach(i=>$dom("bzs"+i).addEventListener("input",e=>{const v=+e.target.value,a=curBez();if(i===0)a[1]=v;else if(i===1)a[2]=1-v;else a[3]=1+v;setBez(a)}));
   // 초기화: 이 탭의 기본 이징(기본 탭=살짝 넘김, 나머지=텐션)으로 되돌림
-  $dom("bezReset").onclick=()=>{const [,,mode,bz]=PRE[st.cur==="base"?1:0];setSel("ease",mode);setBez(bz)};
+  $dom("bezReset").onclick=()=>{if(st.gem){setSel("ease","bezier");setBez(GEM_BEZ);return}const [,,mode,bz]=PRE[st.cur==="base"?1:0];setSel("ease",mode);setBez(bz)};
   $dom("bezFlip").onclick=()=>{const[a,b,c,d]=curBez();setBez([1-c,1-d,1-a,1-b])};
   const still=matchMedia("(prefers-reduced-motion:reduce)").matches,t0=performance.now();
   // 재생은 선택된 이징(카드 + 편집 그래프)만
@@ -774,7 +948,7 @@ function presetSel(){const m=$dom("ease").value,b=curBez();return PRE.findIndex(
 function easeSync(){
   const mode=$dom("ease").value,b=curBez(),sel=presetSel(),base=st.cur==="base";
   EC.forEach((c,i)=>{
-    const P=i===sel?b:PRE[i][3];c.f=bezFn(...P);c.path.setAttribute("d",cardPath(P));c.b.setAttribute("aria-checked",i===sel);c.b.hidden=PRE[i][0]==="curve"&&base;
+    const P=i===sel?b:PRE[i][3];c.f=bezFn(...P);c.path.setAttribute("d",cardPath(P));c.b.setAttribute("aria-checked",i===sel);c.b.hidden=PRE[i][0]==="curve"&&(base||st.gem);
     if(i!==sel){c.gd.setAttribute("cx",cx(1));c.gd.setAttribute("cy",cy(1))}
   });
   const ed=$dom("easeEd"),[x1,y1,x2,y2]=b;EDf=bezFn(...b);
@@ -788,7 +962,8 @@ function easeSync(){
   [b[1],1-b[2],Math.max(0,b[3]-1)].forEach((v,i)=>{const sl=$dom("bzs"+i);if(document.activeElement!==sl)sl.value=v;$dom("obzs"+i).textContent=fmt2(v);paintR(sl)});
   $dom("bezHint").textContent=mode==="curve"?"뒤집기 한 번의 곡선 (반복)":"전체 회전에 한 번 적용";
 }
-// 색 선택 팝업(createstudio 스타일): 옆면 색 칸을 누르면 기본 색 선택창 대신 이 팝업이 뜸
+// 색 선택 팝업(createstudio 스타일): 색 칸(input[type=color])을 누르면 기본 색 선택창 대신 이 팝업이 뜸 (옆면 색·배경색·보석 색·그라디언트 색 지점 모두)
+let cpTarget=null;
 const cpEl=document.createElement("div");cpEl.className="cpick";cpEl.hidden=true;
 cpEl.innerHTML='<div class="cp-sv" id="cpSV"><div class="cp-ring" id="cpRing"></div></div><div class="cp-hue" id="cpHue"><div class="cp-hthumb" id="cpHThumb"></div></div><div class="cp-rgb"><button class="cp-eye" id="cpEye" type="button" title="스포이드"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.66 5.41l.92.92-2.69 2.69-.92-.92 2.69-2.69M17.67 3c-.26 0-.51.1-.71.29l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42l-2.34-2.34c-.2-.2-.45-.29-.71-.29zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z"/></svg></button><div class="cp-f"><input id="cpR" type="number" min="0" max="255"><span>R</span></div><div class="cp-f"><input id="cpG" type="number" min="0" max="255"><span>G</span></div><div class="cp-f"><input id="cpB" type="number" min="0" max="255"><span>B</span></div></div><div class="cp-hexrow"><label for="cpHex">HEX</label><input id="cpHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></div>';
 document.body.appendChild(cpEl);
@@ -799,7 +974,7 @@ function cpRgb2hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.
 const cpHex2rgb=hx=>{const h=(/^#[0-9a-f]{6}$/i.test(hx)?hx:"#888888").slice(1);return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)}};
 const cpRgb2hex=(r,g,b)=>"#"+[r,g,b].map(n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,"0")).join("");
 function cpRender(){cpSV.style.background="linear-gradient(to bottom, rgba(0,0,0,0), #000), linear-gradient(to right, #fff, hsl("+cpH+",100%,50%))";cpRing.style.left=(cpS*100)+"%";cpRing.style.top=((1-cpV)*100)+"%";cpHT.style.left=(cpH/360*100)+"%";const c=cpHsv2rgb(cpH,cpS,cpV);if(document.activeElement!==cpR)cpR.value=c.r;if(document.activeElement!==cpG)cpG.value=c.g;if(document.activeElement!==cpB)cpB.value=c.b;if(document.activeElement!==cpHexI)cpHexI.value=cpRgb2hex(c.r,c.g,c.b)}
-function cpApply(){const c=cpHsv2rgb(cpH,cpS,cpV),e=$dom("ecol");e.value=cpRgb2hex(c.r,c.g,c.b);e.dispatchEvent(new Event("input",{bubbles:true}))}
+function cpApply(){const c=cpHsv2rgb(cpH,cpS,cpV),e=cpTarget;if(!e||!e.isConnected)return;e.value=cpRgb2hex(c.r,c.g,c.b);e.dispatchEvent(new Event("input",{bubbles:true}))}
 function cpFromRgb(c){const hsv=cpRgb2hsv(c.r,c.g,c.b);if(hsv.s>0&&hsv.v>0)cpH=hsv.h;cpS=hsv.s;cpV=hsv.v}
 function cpDrag(el,fn){el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}fn(e);const mv=ev=>fn(ev),up=()=>{el.removeEventListener("pointermove",mv);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up)};el.addEventListener("pointermove",mv);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up)})}
 cpDrag(cpSV,e=>{const r=cpSV.getBoundingClientRect();cpS=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));cpV=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));cpRender();cpApply()});
@@ -808,9 +983,10 @@ cpDrag(cpHue,e=>{const r=cpHue.getBoundingClientRect();cpH=Math.max(0,Math.min(1
 cpHexI.addEventListener("input",()=>{let v=cpHexI.value.trim();if(v&&v[0]!=="#")v="#"+v;if(/^#[0-9a-fA-F]{3}$/.test(v))v="#"+v.slice(1).split("").map(c=>c+c).join("");if(/^#[0-9a-fA-F]{6}$/.test(v)){cpFromRgb(cpHex2rgb(v));cpRender();cpApply()}});
 cpHexI.addEventListener("blur",()=>{const c=cpHsv2rgb(cpH,cpS,cpV);cpHexI.value=cpRgb2hex(c.r,c.g,c.b)});
 if(window.EyeDropper){cpEye.addEventListener("click",()=>{try{new window.EyeDropper().open().then(res=>{cpFromRgb(cpHex2rgb(res.sRGBHex));cpRender();cpApply()}).catch(()=>{})}catch(_){}})}else cpEye.style.display="none";
-function cpPlace(){const a=$dom("ecol").getBoundingClientRect(),pw=cpEl.offsetWidth,ph=cpEl.offsetHeight;let left=a.left,top=a.bottom+8;if(top+ph>innerHeight-8)top=Math.max(8,a.top-ph-8);left=Math.max(8,Math.min(left,innerWidth-pw-8));cpEl.style.left=left+"px";cpEl.style.top=top+"px"}
-$dom("ecol").addEventListener("click",e=>{e.preventDefault();if(!cpEl.hidden){cpEl.hidden=true;return}cpFromRgb(cpHex2rgb($dom("ecol").value));cpEl.hidden=false;cpRender();cpPlace()});
-document.addEventListener("pointerdown",e=>{if(cpEl.hidden)return;if(cpEl.contains(e.target)||e.target===$dom("ecol"))return;cpEl.hidden=true},true);
+function cpPlace(){const a=cpTarget.getBoundingClientRect(),pw=cpEl.offsetWidth,ph=cpEl.offsetHeight;let left=a.left,top=a.bottom+8;if(top+ph>innerHeight-8)top=Math.max(8,a.top-ph-8);left=Math.max(8,Math.min(left,innerWidth-pw-8));cpEl.style.left=left+"px";cpEl.style.top=top+"px"}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("input[type=color]");if(!t)return;e.preventDefault();if(!cpEl.hidden&&cpTarget===t){cpEl.hidden=true;return}cpTarget=t;cpFromRgb(cpHex2rgb(t.value));cpEl.hidden=false;cpRender();cpPlace()});
+document.addEventListener("pointerdown",e=>{if(cpEl.hidden)return;if(cpEl.contains(e.target)||(e.target.closest&&e.target.closest("input[type=color]")))return;cpEl.hidden=true},true);
+window.addEventListener("scroll",()=>{if(!cpEl.hidden&&cpTarget&&cpTarget.isConnected)cpPlace()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")cpEl.hidden=true});
 addEventListener("resize",()=>{cpEl.hidden=true});
 addEventListener("scroll",()=>{cpEl.hidden=true},true);
@@ -841,7 +1017,11 @@ function showFrame(f){
   }else $("oScrub").textContent=`${f}프레임 · ${(f/st.json.fr).toFixed(2)}초`;
 }
 let timer=0,ver=0;
-function schedule(){clearTimeout(timer);timer=setTimeout(regen,140)}
+let lastRun=0;
+// 보석은 만드는 데 ~50ms라 값을 끌면서 바꿀 때(색 팝업 드래그 등) 멈출 때까지 기다리지 않고 60ms마다 계속 갱신. 코인은 무거워서 예전처럼 140ms 뒤에 한 번
+function schedule(){clearTimeout(timer);
+  if(st.gem){timer=setTimeout(()=>{lastRun=performance.now();regen()},Math.max(0,60-(performance.now()-lastRun)));return}
+  timer=setTimeout(regen,140)}
 // 템플릿 하나를 만들 옵션: 기본·브론즈는 단일 뱃지, 실버 이후는 바로 앞 등급 → 이 등급 전환
 function tplOpts(key){
   const t=st.tpl[key],i=KEYS.indexOf(key),cfg={...t.cfg};
@@ -851,12 +1031,15 @@ function tplOpts(key){
 async function regen(){
   const my=++ver;
   try{
-    const base=tplOpts(st.cur);
-    const j=await build(base);if(my!==ver)return;st.json=j;
+    let base,j;
+    if(st.gem){base={label:"보석"};j=buildGem()}
+    else{base=tplOpts(st.cur);j=await build(base);if(my!==ver)return}
+    st.json=j;
     const txt=JSON.stringify(j);
     // 각도 보기: 저장·복사용 JSON(j)은 그대로 두고, 미리보기에만 각도용 JSON을 씀
-    const pj=st.view==="angle"?await build({...base,angle:true}):j;if(my!==ver)return;
-    st.angleJson=st.view==="angle"?pj:null;
+    const ang=st.view==="angle"&&!st.gem;
+    const pj=ang?await build({...base,angle:true}):j;if(my!==ver)return;
+    st.angleJson=ang?pj:null;
     if(st.anim)st.anim.destroy();
     if(window.lottie){
       const keep=Math.min(+$("scrub").value,pj.op-1);
@@ -864,13 +1047,23 @@ async function regen(){
       $("scrub").max=pj.op-1;
       st.anim.addEventListener("enterFrame",e=>showFrame(Math.floor(e.currentTime)));
       if(!st.playing){st.anim.goToAndStop(keep,true);showFrame(keep)}
+      else if(st.gem&&keep>0)st.anim.goToAndPlay(keep,true); // 보석: 값을 바꿔도 재생 위치를 유지(처음부터 다시 시작하지 않음)
     }
     $("meta").textContent=`${base.label} · ${(j.op/j.fr).toFixed(2)}초 · ${j.op}프레임 · ${(txt.length/1024).toFixed(0)}KB`;
     $("toast").textContent="";
   }catch(e){$("toast").textContent=e.message}
 }
 
-function outs(){
+const CHIP_IDS=["res","fps","dir","gFps","gGrad","gGradShape"],SIZE_PRESETS=[256,512,1024];
+const canvasPx=()=>Math.min(2048,Math.max(64,Math.round(+$("size").value)||1024));
+function syncChips(){const sb=$("sizeChips");if(sb)sb.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-checked",String(SIZE_PRESETS[i]===Math.round(+$("size").value))));CHIP_IDS.forEach(id=>{const sel=$(id),box=sel&&sel.nextElementSibling;if(!box||!box.classList.contains("opt-chips"))return;box.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-checked",String(sel.options[i].value===sel.value)))})}
+CHIP_IDS.forEach(id=>{const sel=$(id),row=sel.closest(".row");if(!sel||!row)return;
+  const box=document.createElement("div");box.className="opt-chips";box.setAttribute("role","radiogroup");box.setAttribute("aria-label",row.querySelector("label").textContent);
+  [...sel.options].forEach(o=>{const b=document.createElement("button");b.type="button";b.className="opt-chip";b.setAttribute("role","radio");b.textContent=o.textContent;if(o.title)b.title=o.title;
+    b.onclick=()=>{if(sel.value===o.value)return;sel.value=o.value;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));syncChips()};box.appendChild(b)});
+  sel.hidden=true;sel.after(box);row.classList.add("chiprow");const sp=row.querySelector(":scope>span:not(.opt-chips)");if(sp)sp.remove()});
+(()=>{const box=$("sizeChips");SIZE_PRESETS.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="opt-chip";b.setAttribute("role","radio");b.textContent=n;b.onclick=()=>{$("size").value=n;$("size").dispatchEvent(new Event("input",{bubbles:true}));$("size").dispatchEvent(new Event("change",{bubbles:true}))};box.appendChild(b)})})();
+function outs(){syncChips();
   const v=id=>$(id).value,put=(o,t)=>{$(o).textContent=t};
   put("oTurns",v("turns")+"바퀴");put("oSpin",v("spin")+"초");put("oHold",v("hold")+"초");put("oAxisTilt",v("axisTilt")+"°");
   put("oTension",v("tension")+"%");put("oOver",v("over")+"%");put("oDwell",v("dwell")+"%");
@@ -915,7 +1108,9 @@ async function autoCol(t){
 CTL.forEach(id=>{
   const e=$(id);
   e.addEventListener("input",()=>{
-    const v=e.type==="checkbox"?e.checked:e.value;cur().cfg[id]=v;
+    const v=e.type==="checkbox"?e.checked:e.value;
+    if(st.gem){if(id==="ease"||id==="bez")st.gemCfg[id]=v;outs();schedule();return}
+    cur().cfg[id]=v;
     if(st.sync&&KEYS.indexOf(st.cur)>=2){
       const tg=ROTK.includes(id)||LVLK.includes(id)?["silver","gold","platinum"]:[];
       tg.forEach(k=>{st.tpl[k].cfg[id]=v});
@@ -944,7 +1139,10 @@ $dom("turns").addEventListener("input",()=>{
   const ny1=y1<0?Math.max(ED.vmin,y1*k):y1,ny2=y2>1?Math.min(1.35,1+(y2-1)*k):y2;
   if(ny1!==y1||ny2!==y2)setSel("bez",[x1,ny1,x2,ny2].map(r3).join(","));
 });
-["size","fill","res","fps","edge","thick"].forEach(id=>$(id).addEventListener("input",()=>{outs();schedule()}));
+["fill","res","fps","edge","thick"].forEach(id=>$(id).addEventListener("input",()=>{outs();schedule()}));
+// 캔버스 크기: 입력 중에는 64~2048 사이일 때만 바로 반영하고, 입력을 마치면(change) 범위 안으로 맞춤
+$("size").addEventListener("input",()=>{syncChips();const v=Math.round(+$("size").value);if(v>=64&&v<=2048)schedule()});
+$("size").addEventListener("change",()=>{$("size").value=canvasPx();syncChips();schedule()});
 $("syncAll").addEventListener("change",()=>{
   st.sync=$("syncAll").checked;
   if(st.sync&&KEYS.indexOf(st.cur)>=2){
@@ -954,11 +1152,10 @@ $("syncAll").addEventListener("change",()=>{
     schedule();
   }
 });
-document.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>{
-  if(st.cur===b.dataset.tpl)return;
-  st.cur=b.dataset.tpl;document.querySelectorAll("[data-tpl]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  loadCtl();regen();
-});
+document.querySelectorAll("[data-tpl]").forEach(b=>b.onclick=()=>enterCoin(b.dataset.tpl));
+document.querySelector('[data-top="level"]').onclick=()=>enterCoin(st.cur==="base"?"bronze":st.cur);
+document.querySelector('[data-top="gem"]').onclick=enterGem;
+
 $("ecol").addEventListener("input",()=>{const t=cur();t.color=$("ecol").value;$("ecolAuto").disabled=false;$("ecolAuto").textContent="자동으로";schedule()});
 $("ecolAuto").onclick=()=>{const t=cur();t.color=null;$("ecolAuto").disabled=true;$("ecolAuto").textContent="자동";autoCol(t);schedule()};
 $("scrub").addEventListener("input",()=>{
@@ -968,7 +1165,14 @@ $("scrub").addEventListener("input",()=>{
 });
 const bgColor=()=>$("bgColor").value;
 function applyBg(){const m=document.querySelector("[data-bg][aria-pressed=true]").dataset.bg,sg=$("stage");
-  sg.className="stage "+(m==="dark"?"":m);sg.style.background=m==="custom"?bgColor():"";$("bgPick").hidden=m!=="custom";}
+  sg.className="stage "+(m==="dark"?"":m);sg.style.background=m==="custom"?bgColor():"";$("bgPick").hidden=m!=="custom";mp4Gate(m);}
+// MP4는 투명을 지원하지 않아서, 배경이 "투명"일 때만 MP4 저장을 막고 이유를 알려줌
+const MP4_NOTE="투명 배경은 MP4로 저장할 수 없어요. 다른 배경을 골라 주세요.";
+function mp4Gate(m){
+  const off=m==="check",b=$("mp4"),t=$("toast");
+  b.disabled=off;b.title=off?MP4_NOTE:"";
+  if(off)t.textContent=MP4_NOTE;else if(t.textContent===MP4_NOTE)t.textContent="";
+}
 document.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-bg]").forEach(x=>x.setAttribute("aria-pressed",x===b));applyBg();});
 // 직접 입력: 컬러 창과 HEX 입력칸이 서로 맞춰지며 미리보기 배경에 바로 반영
 $("bgColor").addEventListener("input",()=>{$("bgHex").value=bgColor();applyBg();});
@@ -1114,20 +1318,469 @@ async function makeMp4(json,bg,onProg){
   }finally{if(anim)anim.destroy();host.remove()}
 }
 $("mp4").onclick=async()=>{
-  if(!st.json)return;const b=$("mp4");b.disabled=true;
+  if(!st.json||$("mp4").disabled)return;const b=$("mp4");b.disabled=true;
   const sgc=$("stage").classList,bg=sgc.contains("custom")?bgColor():(sgc.contains("light")||sgc.contains("check"))?"#ececed":"#12121a";
   try{
     const blob=await makeMp4(st.json,bg,(i,n)=>{$("toast").textContent=`MP4 만드는 중… ${i}/${n}`});
     saveBlob((st.json.nm||st.fname+"-spin")+".mp4",blob);
-    $("toast").textContent=`MP4로 저장했어요 (${(blob.size/1024/1024).toFixed(1)}MB · 배경 ${light?"밝게":"어둡게"}, 투명은 지원 안 돼요).`;
+    $("toast").textContent=`MP4로 저장했어요 (${(blob.size/1024/1024).toFixed(1)}MB · 배경 ${sgc.contains("custom")?"직접 입력 색":sgc.contains("light")?"밝게":"어둡게"}).`;
   }catch(e){$("toast").textContent=e.message}
-  b.disabled=false;
+  b.disabled=sgc.contains("check");
 };
 
 // 테스트 스크립트용 훅
 window.__badge={makeMp4,get json(){return st.json},get anim(){return st.anim},get angleJson(){return st.angleJson},setView};
 
-loadCtl();regen();
+// ===== 보석 회전 로띠 생성기 (3D 보석을 프레임마다 투영한 도형 경로로 만듦. 3D 레이어·표현식 없음) =====
+const GEM_BEZ=[.65,.05,.36,1.24];
+let gemGradIO=null; // 그라디언트 편집기가 채움: 설정 저장·불러오기용
+const gemGrad={sel:null,stops:[],custom:false}; // 가운데 그라디언트 색 지점: {pos:0~100, hex:"#rrggbb", a:0~100}
+const buildGem=(()=>{
+const G=id=>document.getElementById(id);
+const SIZE=512;
+// ---- 색 ----
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function rgb2hsl([r,g,b]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]}
+function hsl2rgb(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r=0,g=0,b=0;const i=Math.floor(h/60)%6;if(i===0){r=c;g=x}else if(i===1){r=x;g=c}else if(i===2){g=c;b=x}else if(i===3){g=x;b=c}else if(i===4){r=x;b=c}else{r=c;b=x}return[r+m,g+m,b+m]}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r1=v=>Math.round(v*10)/10,r3=v=>Math.round(v*1000)/1000;
+
+// ---- 이징 ----
+function bezier(x1,y1,x2,y2){return u=>{if(u<=0)return 0;if(u>=1)return 1;let lo=0,hi=1,m=.5;for(let i=0;i<40;i++){m=(lo+hi)/2;const x=3*(1-m)*(1-m)*m*x1+3*(1-m)*m*m*x2+m*m*m;if(x<u)lo=m;else hi=m}return 3*(1-m)*(1-m)*m*y1+3*(1-m)*m*m*y2+m*m*m}}
+
+// ---- 둥근 윤곽선: 프레임이 바뀌어도 점 개수·순서가 항상 같게 만들어야 재생 중 보간이 깨지지 않음 ----
+// 볼록 껍질(꼭짓점 수는 프레임마다 다름)
+function hull2(pts){
+  const P=pts.map(p=>[p[0],p[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let k=P.length-1;k>=0;k--){const p=P[k];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  lo.pop();up.pop();return lo.concat(up);
+}
+// 둥근 윤곽: 보석 바깥 윤곽(볼록 껍질)을 호 길이로 균등하게 샘플링한 뒤, 윤곽을 따라 가우시안으로 부드럽게 평균 냄.
+// 가까이 붙은 모서리(회전 시작 때 꼭대기가 두 점으로 갈라질 때 등)는 자연스럽게 하나로 합쳐지고, 점 위치가 연속으로 움직여서 깜빡임이 없음.
+// 그 윤곽에서 중심으로부터 K개 각도로 광선을 쏴서 만나는 점 + 접선(곡선 핸들)을 씀 → 점 개수·순서 고정
+function softHull(pts,sigma,K){
+  const h=hull2(pts),m=h.length;
+  const c=[h.reduce((a,p)=>a+p[0],0)/m,h.reduce((a,p)=>a+p[1],0)/m];
+  const N=720,seg=[];let P=0;
+  for(let i=0;i<m;i++){const a=h[i],b=h[(i+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push(l);P+=l}
+  let R=[];
+  { // 균등 샘플링
+    let i=0,acc=0;
+    for(let k=0;k<N;k++){const sl=k*P/N;while(i<m-1&&acc+seg[i]<sl){acc+=seg[i];i++}const a=h[i],b=h[(i+1)%m],u=(sl-acc)/(seg[i]||1);R.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u])}
+  }
+  const sg=sigma/(P/N); // 샘플 단위 표준편차
+  if(sg>=.35){
+    const W=Math.ceil(sg*3),ker=[];let ks=0;
+    for(let j=-W;j<=W;j++){const w=Math.exp(-j*j/(2*sg*sg));ker.push(w);ks+=w}
+    R=R.map((_,i)=>{let x=0,y=0;for(let j=-W;j<=W;j++){const q=R[(i+j+N*8)%N],w=ker[j+W]/ks;x+=q[0]*w;y+=q[1]*w}return[x,y]});
+  }
+  const n=R.length,v=[],T=[];
+  for(let k=0;k<K;k++){
+    const ang=-Math.PI/2+k/K*Math.PI*2,dd=[Math.cos(ang),Math.sin(ang)];
+    let best=null,tg=[1,0];
+    for(let i=0;i<n;i++){
+      const A=R[i],B=R[(i+1)%n],ex=B[0]-A[0],ey=B[1]-A[1],den=dd[0]*ey-dd[1]*ex;if(Math.abs(den)<1e-9)continue;
+      const wx=A[0]-c[0],wy=A[1]-c[1],t=(wx*ey-wy*ex)/den,u=(wx*dd[1]-wy*dd[0])/den;
+      if(t>0&&u>=-1e-6&&u<=1+1e-6){best=[c[0]+dd[0]*t,c[1]+dd[1]*t];const el=Math.hypot(ex,ey)||1;tg=[ex/el,ey/el];break}
+    }
+    if(!best)best=R[0];
+    v.push([best[0],best[1]]);T.push(tg);
+  }
+  const I=[],O=[];
+  for(let k=0;k<K;k++){
+    const P=v[k],A=v[(k+K-1)%K],B=v[(k+1)%K];
+    const lo=Math.hypot(B[0]-P[0],B[1]-P[1])/3,li=Math.hypot(P[0]-A[0],P[1]-A[1])/3;
+    O.push([r1(T[k][0]*lo),r1(T[k][1]*lo)]);I.push([r1(-T[k][0]*li),r1(-T[k][1]*li)]);
+  }
+  return{c:true,v:v.map(q=>[r1(q[0]),r1(q[1])]),i:I,o:O};
+}
+
+// ---- 보석 모델: 위·아래가 뾰족한 길쭉한 육각형 컷. 앞 테이블 → 비스듬한 면 → 허리띠(옆면) → 뒤쪽 면 → 뒤 테이블 ----
+function model(depth,tbl,gh,gw){
+  const OUT=[[0,-1],[.77,-.55],[.77,.55],[0,1],[-.77,.55],[-.77,-.55]].map(([x,y])=>[x*gw,y*gh]);
+  const IN=OUT.map(([x,y])=>[x*tbl,y*tbl]);
+  const g=depth*.28,zt=depth*.82; // 허리띠 반 두께, 테이블 높이
+  const V=(p,z)=>[p[0],p[1],z];
+  const of=OUT.map(p=>V(p,g)),ob=OUT.map(p=>V(p,-g)),inf=IN.map(p=>V(p,zt)),inb=IN.map(p=>V(p,-zt));
+  const faces=[];
+  faces.push({role:"table",pts:inf});
+  for(let i=0;i<6;i++){const j=(i+1)%6;faces.push({role:"bevel",pts:[of[i],of[j],inf[j],inf[i]]})}
+  for(let i=0;i<6;i++){const j=(i+1)%6;faces.push({role:"girdle",pts:[of[i],of[j],ob[j],ob[i]]})}
+  for(let i=0;i<6;i++){const j=(i+1)%6;faces.push({role:"bevelB",pts:[ob[i],ob[j],inb[j],inb[i]]})}
+  faces.push({role:"tableB",pts:inb});
+  // 바깥쪽을 향하는 법선(중심이 원점인 볼록체)
+  for(const f of faces){
+    const p=f.pts,a=p[0],b=p[1],c=p[2];
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const m=Math.hypot(...n)||1;n=n.map(t=>t/m);
+    const ce=[0,1,2].map(k=>p.reduce((s,q)=>s+q[k],0)/p.length);
+    if(n[0]*ce[0]+n[1]*ce[1]+n[2]*ce[2]<0)n=n.map(t=>-t);
+    f.n=n;
+  }
+  return faces;
+}
+
+// 키프레임 줄이기: 같은 모양이 시간에 따라 매끄럽게 움직이면 중간 프레임은 보간으로 대신함(라마-더글라스-포이커). 끊어진(안 보이는) 구간은 따로 처리
+function rdpIdx(P,tol){
+  const keep=new Set();let a=0;
+  const seg=(a,b)=>{keep.add(a);keep.add(b);const stk=[[a,b]];
+    while(stk.length){const[l,r]=stk.pop();if(r-l<2)continue;let mi=-1,me=0;
+      for(let k=l+1;k<r;k++){const u=(P[k].t-P[l].t)/(P[r].t-P[l].t);let e=0;for(let d=0;d<P[k].x.length;d++){const vv=P[l].x[d]+(P[r].x[d]-P[l].x[d])*u;e=Math.max(e,Math.abs(vv-P[k].x[d]))}if(e>me){me=e;mi=k}}
+      if(me>tol){keep.add(mi);stk.push([l,mi],[mi,r])}}};
+  while(a<P.length){let b=a;while(b+1<P.length&&P[b+1].t===P[b].t+1)b++;seg(a,b);a=b+1}
+  return[...keep].sort((x,y)=>x-y);
+}
+const GRAD_BANDS=32;
+
+// ---- 로띠 만들기 ----
+function build(){
+  const FPS=+G("gFps").value===30?30:60;
+  const turns=+G("gTurns").value,spin=+G("gSpin").value,hold=+G("gHold").value,tilt=+G("gTilt").value*Math.PI/180;
+  const depth=+G("gDepth").value,tbl=+G("gTable").value,contrast=+G("gLight").value,rad=+G("gRad").value;
+  const ease=bezier(...(parseBez(document.getElementById("bez").value)||GEM_BEZ));
+  const [H,S,L]=rgb2hsl(hex2rgb(G("gHex").value));
+  const gh=+G("gH").value,gw=+G("gW").value;
+  const faces=model(depth,tbl,gh,gw);
+  const spinF=Math.max(2,Math.round(spin*FPS)),holdF=Math.round(hold*FPS),total=spinF+holdF+1;
+  const sc=SIZE*.40,cx=SIZE/2,cy=SIZE/2;
+  const Lv=(()=>{const v=[-.45,-.6,.66],m=Math.hypot(...v);return v.map(t=>t/m)})();
+  const roleL={table:L+.17,tableB:L+.1,bevel:L,bevelB:L-.04,girdle:L-.13};
+  const ct=Math.cos(tilt),st=Math.sin(tilt);
+  const grad=G("gGrad").value!=="0"&&gemGrad.stops.length>1,gst=gemGrad.stops.slice().sort((a,b)=>a.pos-b.pos),gAlpha=gst.some(q=>q.a<100),gCol=gst.map(q=>rgb2hsl(hex2rgb(q.hex))),contour=G("gGradShape").value==="shape",shade0=1+(Lv[2]-.55)*contrast;
+  const stopAt=t=>{const q=gst; if(!q.length)return[0,0,0]; if(t<=q[0].pos/100)return hex2rgb(q[0].hex); const e=q[q.length-1]; if(t>=e.pos/100)return hex2rgb(e.hex); for(let i=0;i<q.length-1;i++){const A=q[i],B=q[i+1];if(t>=A.pos/100&&t<=B.pos/100){const u=(t-A.pos/100)/((B.pos-A.pos)/100||1),a=hex2rgb(A.hex),b=hex2rgb(B.hex);return a.map((v,k)=>v+(b[k]-v)*u)}} return hex2rgb(e.hex)}; // 가운데(윗면) 그라디언트: 위쪽은 흰빛 도는 밝은 색 → 아래쪽은 면 색
+  const groups=faces.map(f=>({f,path:[],col:[],gs:[],ge:[],gc:[],kk:[]}));
+  const ang=+G("gGradAng").value*Math.PI/180; // 그라디언트 축: 윗면 안에서 각도 방향으로 면 끝에서 끝까지 (뒤쪽 윗면은 좌우를 뒤집어 돌아도 같은 방향으로 보이게)
+  groups.forEach(g=>{if(g.f.role==="table"||g.f.role==="tableB"){const d=[Math.sin(ang)*(g.f.role==="tableB"?-1:1),Math.cos(ang)],dots=g.f.pts.map(q=>q[0]*d[0]+q[1]*d[1]),m0=Math.min(...dots),m1=Math.max(...dots),z=g.f.pts[0][2];g.a0=[d[0]*m0,d[1]*m0,z];g.a1=[d[0]*m1,d[1]*m1,z];
+    const tp=g.f.pts.map(q=>[q[0]*sc,q[1]*sc]);let ap=1e9;for(let k=0;k<tp.length;k++){const a=tp[k],b=tp[(k+1)%tp.length];ap=Math.min(ap,Math.abs(a[0]*b[1]-a[1]*b[0])/Math.hypot(b[0]-a[0],b[1]-a[1]))}g.apo=ap}}); // apo: 윗면 중심에서 가장 가까운 변까지 거리(px) = 윤곽 그라디언트의 100% 깊이
+  const allV=[...new Set(faces.flatMap(f=>f.pts))],under=[];
+  for(let fr=0;fr<total;fr++){
+    const u=Math.min(1,fr/spinF),th=turns*Math.PI*2*ease(u),c=Math.cos(th),s=Math.sin(th);
+    const rot=p=>{ // Y축 회전 → X축 기울임
+      const x1=p[0]*c+p[2]*s,z1=-p[0]*s+p[2]*c;
+      return[x1,p[1]*ct-z1*st,p[1]*st+z1*ct];
+    };
+    under.push({t:fr,pts:allV.map(q=>{const r=rot(q);return[cx+r[0]*sc,cy+r[1]*sc]})});
+    for(const G of groups){
+      const f=G.f,n=rot(f.n);
+      const pts=f.pts.map(q=>{const r=rot(q);return[r1(cx+r[0]*sc),r1(cy+r[1]*sc)]});
+      G.path.push({t:fr,pts:{c:true,v:pts,i:pts.map(()=>[0,0]),o:pts.map(()=>[0,0])}});
+      const lam=Math.max(0,n[0]*Lv[0]+n[1]*Lv[1]+n[2]*Lv[2]);
+      const shade=1+(lam-.55)*contrast; // 빛을 정면으로 받는 면은 밝게, 비스듬한 면은 어둡게
+      const rgb=hsl2rgb(H,clamp(S*(1.02-.1*lam),0,1),clamp(roleL[f.role]*shade,.06,.95));
+      G.col.push({t:fr,c:rgb.map(r3)});
+      if(grad&&(f.role==="table"||f.role==="tableB")){
+        const kk=shade/shade0; // 정면에서 본 색을 기준으로, 돌 때 빛에 따라 밝기만 변함
+        if(contour)G.kk.push({t:fr,k:kk});
+        else{const ks=[],al=[];
+          gst.forEach((q,qi)=>{const[h,sa,l]=gCol[qi],c=hsl2rgb(h,sa,clamp(l*kk,.02,.98));ks.push(r3(q.pos/100),...c.map(r3));al.push(r3(q.pos/100),r3(q.a/100))});
+          {const A=rot(G.a0),B=rot(G.a1);G.gs.push({t:fr,p:[r1(cx+A[0]*sc),r1(cy+A[1]*sc)]});G.ge.push({t:fr,p:[r1(cx+B[0]*sc),r1(cy+B[1]*sc)]})}
+          G.gc.push({t:fr,k:gAlpha?ks.concat(al):ks});}
+      }
+    }
+  }
+  const vis=groups.map(()=>[]);
+  for(let fr=0;fr<total;fr++){
+    const u=Math.min(1,fr/spinF),th=turns*Math.PI*2*ease(u),c=Math.cos(th),s=Math.sin(th);
+    groups.forEach((G,gi)=>{const n=G.f.n,x1=n[0]*c+n[2]*s,z1=-n[0]*s+n[2]*c,z2=n[1]*st+z1*ct;vis[gi].push(z2>0.0005)});
+  }
+  const lin={i:{x:1,y:1},o:{x:0,y:0}};
+  // 용량 줄이기: 뒤쪽을 향해 안 보이는 구간의 경로·색 키프레임은 뺌(보이는 프레임과 그 바로 앞뒤 프레임은 그대로 → 보이는 모양은 똑같음)
+  groups.forEach((G,gi)=>{
+    const v=vis[gi],keep=fr=>fr===0||fr===total-1||v[fr]||v[fr-1]||v[fr+1];
+    G.path=G.path.filter(p=>keep(p.t));G.col=G.col.filter(p=>keep(p.t));
+    G.gs=G.gs.filter(p=>keep(p.t));G.ge=G.ge.filter(p=>keep(p.t));G.gc=G.gc.filter(p=>keep(p.t));G.kk=G.kk.filter(p=>keep(p.t));
+  });
+  const shapeGroups=groups.map((G,gi)=>{
+    const v=vis[gi],ok=[];let prev=null;
+    for(let fr=0;fr<total;fr++){if(prev!==v[fr]||fr===0){ok.push({t:fr,s:[v[fr]?100:0],h:1});prev=v[fr]}}
+    const trI={ty:"tr",p:{a:0,k:[0,0]},a:{a:0,k:[0,0]},s:{a:0,k:[100,100]},r:{a:0,k:0},o:ok.length>1?{a:1,k:ok}:{a:0,k:ok[0].s[0]},sk:{a:0,k:0},sa:{a:0,k:0}};
+    if(G.kk.length){ // 윤곽 그라디언트: 윗면 테두리를 따라 굵기가 다른 선을 겹쳐 칠함(굵은 선 아래 → 가는 선 위). 테두리에서 가운데로 갈수록 색이 바뀜
+      const pk=G.path.map(p=>({t:p.t,s:[p.pts],...lin}));pk[pk.length-1]={t:pk[pk.length-1].t,s:pk[pk.length-1].s};
+      const keys=rdpIdx(G.kk.map(e=>({t:e.t,x:[e.k*100]})),.5),N=GRAD_BANDS,D=G.apo,colK=(tt)=>{const[h,sa,l]=rgb2hsl(stopAt(tt));
+        const ck=keys.map(ix=>({t:G.kk[ix].t,s:hsl2rgb(h,sa,clamp(l*G.kk[ix].k,.02,.98)).map(r3),...lin}));ck[ck.length-1]={t:ck[ck.length-1].t,s:ck[ck.length-1].s};
+        return ck.length>1?{a:1,k:ck}:{a:0,k:ck[0].s}};
+      const it=[{ty:"sh",nm:"path",ks:{a:1,k:pk}}];
+      for(let j=0;j<N;j++)it.push({ty:"st",nm:"band "+j,c:colK((j+.5)/N),o:{a:0,k:100},w:{a:0,k:r1(2*D*(j+1)/N)},lc:2,lj:2,ml:4});
+      it.push({ty:"fl",nm:"center",c:colK(1),o:{a:0,k:100},r:1},trI);
+      return{ty:"gr",nm:G.f.role+" "+gi,it};
+    }
+    const pk=G.path.map(p=>({t:p.t,s:[p.pts],...lin}));
+    pk[pk.length-1]={t:pk[pk.length-1].t,s:pk[pk.length-1].s};
+    const ck=G.col.map(p=>({t:p.t,s:p.c,...lin}));
+    ck[ck.length-1]={t:ck[ck.length-1].t,s:ck[ck.length-1].s};
+    let fillI={ty:"fl",nm:"fill",c:{a:1,k:ck},o:{a:0,k:100},r:1},seamI={ty:"st",nm:"seam",c:{a:1,k:ck},o:{a:0,k:100},w:{a:0,k:1.4},lc:2,lj:2};
+    if(G.gc.length){
+      const kf=(arr,fn)=>{const k=arr.map(p=>({t:p.t,s:fn(p),...lin}));k[k.length-1]={t:k[k.length-1].t,s:k[k.length-1].s};return{a:1,k}};
+      const gs=kf(G.gs,p=>p.p),ge=kf(G.ge,p=>p.p),gg={p:gemGrad.stops.length,k:kf(G.gc,p=>p.k)};
+      fillI={ty:"gf",nm:"center gradient",o:{a:0,k:100},r:1,t:1,s:gs,e:ge,g:gg};
+      seamI={ty:"gs",nm:"seam",o:{a:0,k:100},w:{a:0,k:1.4},lc:2,lj:2,t:1,s:gs,e:ge,g:gg};
+    }
+    return{ty:"gr",nm:G.f.role+" "+gi,it:[
+      {ty:"sh",nm:"path",ks:{a:1,k:pk}},
+      fillI,
+      seamI,
+      trI
+    ]};
+  });
+  // 모서리 둥글기: 면 안쪽 꼭짓점은 각진 채로 두고, 보석 바깥 실루엣의 모서리만 둥글게 — 실루엣(껍질)을 둥글게 만든 마스크로 면 전체를 잘라냄
+  let masks=[];
+  if(rad>0){
+    const mk=under.map(p=>({t:p.t,s:[softHull(p.pts,rad*.37,72)],...lin}));
+    mk[mk.length-1]={t:mk[mk.length-1].t,s:mk[mk.length-1].s};
+    masks=[{inv:false,mode:"a",pt:{a:1,k:mk},o:{a:0,k:100},x:{a:0,k:0},nm:"round silhouette"}];
+  }
+  const OUT=canvasPx(),kk=OUT/SIZE*100;
+  return{v:"5.7.4",fr:FPS,ip:0,op:total,w:OUT,h:OUT,nm:"gem",ddd:0,assets:[],
+    layers:[{ddd:0,ind:1,ty:4,nm:"gem",sr:1,ks:{o:{a:0,k:100},r:{a:0,k:0},p:{a:0,k:[OUT/2,OUT/2,0]},a:{a:0,k:[SIZE/2,SIZE/2,0]},s:{a:0,k:[kk,kk,100]}},ao:0,hasMask:masks.length>0,masksProperties:masks,shapes:(grad&&contour?shapeGroups.filter((_,i)=>!groups[i].kk.length).concat(shapeGroups.filter((_,i)=>groups[i].kk.length)):shapeGroups),ip:0,op:total,st:0,bm:0}],markers:[],meta:flipiMeta("gem")};
+}
+
+
+build.guide=()=>{ // 정면(0프레임)에서 본 윗면 그라디언트 축의 시작·끝 점 (미리보기 좌표 0~512)
+  const t=model(+G("gDepth").value,+G("gTable").value,+G("gH").value,+G("gW").value)[0],ang=+G("gGradAng").value*Math.PI/180,tilt=+G("gTilt").value*Math.PI/180;
+  const d=[Math.sin(ang),Math.cos(ang)],dots=t.pts.map(q=>q[0]*d[0]+q[1]*d[1]),m0=Math.min(...dots),m1=Math.max(...dots),z=t.pts[0][2];
+  const ct=Math.cos(tilt),sn=Math.sin(tilt),sc=SIZE*.40,c=SIZE/2,P=p=>[c+p[0]*sc,c+(p[1]*ct-p[2]*sn)*sc];
+  return{a:P([d[0]*m0,d[1]*m0,z]),b:P([d[0]*m1,d[1]*m1,z])};
+};
+build.toneShift=(hex,from,to)=>{ // 보석 색이 from → to 로 바뀐 만큼 hex 색도 같은 톤으로 옮김: 색상은 같은 각도만큼 돌리고, 채도는 같은 비율로, 밝기는 어두운 색일수록 더 따라감(흰빛은 거의 그대로)
+  const[h0,s0,l0]=rgb2hsl(hex2rgb(from)),[h1,s1,l1]=rgb2hsl(hex2rgb(to)),[h,sa,l]=rgb2hsl(hex2rgb(hex));
+  const hh=((h+(h1-h0))%360+360)%360,ss=clamp(s0>.02?sa*Math.min(s1/s0,2):sa,0,1),ll=clamp(l+(l1-l0)*(1-l),.02,.98);
+  return"#"+hsl2rgb(hh,ss,ll).map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,"0")).join("");
+};
+build.autoStops=()=>{ // 보석 색에 맞춘 기본 그라디언트: 아래 = 정면에서 본 옆면 기본색, 위 = 거기에 흰색을 80% 섞은 색
+  const[H,S,L]=rgb2hsl(hex2rgb(G("gColor").value)),lamF=.66/Math.hypot(.45,.6,.66),shade0=1+(lamF-.55)*+G("gLight").value;
+  const bot=hsl2rgb(H,clamp(S*(1.02-.1*lamF),0,1),clamp(L*shade0,.06,.95)),top=bot.map(v=>v+(1-v)*.8);
+  const hx=c=>"#"+c.map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,"0")).join("");
+  return G("gGradShape").value==="shape"?[{pos:0,hex:hx(top),a:100},{pos:40,hex:hx(bot),a:100}]:[{pos:0,hex:hx(top),a:100},{pos:100,hex:hx(bot),a:100}]; // 윤곽: 테두리에서 살짝 빛나다 안쪽은 보석 색
+};
+return build;
+})();
+const GEM_IDS=["gTurns","gSpin","gHold","gFps","gTilt","gH","gW","gDepth","gRad","gTable","gLight","gGrad","gGradShape","gGradAng"];
+function gemOuts(){
+  const v=id=>document.getElementById(id).value,put=(o,t)=>{document.getElementById(o).textContent=t};
+  put("oGTurns",v("gTurns")+"바퀴");put("oGSpin",(+v("gSpin")).toFixed(1)+"초");put("oGHold",(+v("gHold")).toFixed(1)+"초");put("oGTilt",v("gTilt")+"°");
+  put("oGH",(+v("gH")).toFixed(2));put("oGW",(+v("gW")).toFixed(2));put("oGDepth",(+v("gDepth")).toFixed(2));put("oGRad",v("gRad")+"px");put("oGTable",(+v("gTable")).toFixed(2));put("oGLight",(+v("gLight")).toFixed(2));put("oGGradAng",v("gGradAng")+"°");{const gb=document.getElementById("gGradBody");if(gb)gb.classList.toggle("off",v("gGrad")==="0")}
+  syncChips();paintAll();
+}
+// 높이·너비 비율 고정(클립): 켜면 한쪽을 움직일 때 다른 쪽이 같은 비율로 같이 움직임
+let gLink=false,gRatio=1;
+const gLinkBtn=document.getElementById("gRatioLock");
+gLinkBtn.addEventListener("click",()=>{gLink=!gLink;gLinkBtn.classList.toggle("on",gLink);gLinkBtn.setAttribute("aria-pressed",String(gLink));
+  gLinkBtn.title=gLink?"비율 고정 켜짐 (한쪽 바꾸면 비율 유지)":"비율 고정 꺼짐 (높이·너비 따로 수정)";
+  if(gLink)gRatio=(+document.getElementById("gW").value)/(+document.getElementById("gH").value)});
+function gLinked(id){
+  if(!gLink)return;
+  const hs=document.getElementById("gH"),ws=document.getElementById("gW");let h=+hs.value,w=+ws.value;
+  if(id==="gH"){w=h*gRatio;if(w>1.3){w=1.3;h=w/gRatio}if(w<.6){w=.6;h=w/gRatio}}
+  else{h=w/gRatio;if(h>1.2){h=1.2;w=h*gRatio}if(h<.6){h=.6;w=h*gRatio}}
+  hs.value=h.toFixed(2);ws.value=w.toFixed(2);
+}
+GEM_IDS.forEach(id=>document.getElementById(id).addEventListener("input",()=>{if(id==="gH"||id==="gW")gLinked(id);gemOuts();if(st.gem)schedule()}));
+{
+  const col=document.getElementById("gColor"),hex=document.getElementById("gHex");
+  col.addEventListener("input",()=>{hex.value=col.value;if(st.gem)schedule()});
+  hex.addEventListener("input",()=>{let v=hex.value.trim();if(v&&v[0]!=="#")v="#"+v;if(/^#[0-9a-fA-F]{3}$/.test(v))v="#"+v.slice(1).split("").map(c=>c+c).join("");if(/^#[0-9a-fA-F]{6}$/.test(v)){col.value=v.toLowerCase();if(st.gem)schedule()}});
+  hex.addEventListener("blur",()=>{hex.value=col.value});
+}
+// ---- 가운데 그라디언트 편집기 (피그마 그라디언트처럼: 바 위 핀을 끌어 위치 조절 · 빈 곳 클릭으로 추가 · 지점마다 위치/색/투명도) ----
+{
+  const $g=id=>document.getElementById(id),bar=$g("ggBar"),fill=$g("ggFill"),pinsBox=$g("ggPins"),rowsBox=$g("ggRows"),addBtn=$g("ggAdd"),resetBtn=$g("ggReset");
+  const MAXS=8,clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rgb255=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const rgba=q=>{const c=rgb255(q.hex);return`rgba(${c[0]},${c[1]},${c[2]},${q.a/100})`};
+  const sorted=()=>gemGrad.stops.slice().sort((a,b)=>a.pos-b.pos);
+  const normHex=v=>{v=v.trim();if(v&&v[0]!=="#")v="#"+v;if(/^#[0-9a-fA-F]{3}$/.test(v))v="#"+v.slice(1).split("").map(c=>c+c).join("");return/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null};
+  function at(pos){ // pos 위치의 색(지점 사이를 섞어서)
+    const L=sorted();if(pos<=L[0].pos)return{hex:L[0].hex,a:L[0].a};if(pos>=L[L.length-1].pos){const q=L[L.length-1];return{hex:q.hex,a:q.a}}
+    for(let i=0;i<L.length-1;i++){const A=L[i],B=L[i+1];if(pos>=A.pos&&pos<=B.pos){const u=(pos-A.pos)/((B.pos-A.pos)||1),a=rgb255(A.hex),b=rgb255(B.hex);
+      return{hex:"#"+a.map((v,k)=>Math.round(v+(b[k]-v)*u).toString(16).padStart(2,"0")).join(""),a:Math.round(A.a+(B.a-A.a)*u)}}}
+  }
+  const gemHex=()=>$g("gColor").value;
+  function snap(){gemGrad.refGem=gemHex();gemGrad.stops.forEach(q=>{q.rh=q.hex})} // 기준 색: 이 색 지점들이 어떤 보석 색에 맞춰 만든 건지
+  function syncRows(){gemGrad.stops.forEach(q=>{const u=q._ui;if(!u)return;u.pos.value=q.pos;u.c.value=q.hex;if(document.activeElement!==u.h)u.h.value=q.hex.slice(1);u.a.value=q.a});paint()}
+  function changed(){gemGrad.custom=true;resetBtn.disabled=false;snap();paint();if(st.gem)schedule()}
+  function paint(){
+    const L=sorted();fill.style.background="linear-gradient(90deg,"+L.map(q=>rgba(q)+" "+q.pos+"%").join(",")+")";
+    gemGrad.stops.forEach(q=>{if(q._pin){q._pin.style.left=q.pos+"%";q._pin.firstChild.style.background=rgba(q)}});
+  }
+  function select(q){gemGrad.sel=q;gemGrad.stops.forEach(x=>{x._pin&&x._pin.classList.toggle("sel",x===q);x._row&&x._row.classList.toggle("sel",x===q)})}
+  function render(){
+    gemGrad.stops.sort((a,b)=>a.pos-b.pos);
+    if(rowsBox.contains(cpTarget))cpEl.hidden=true; // 색 지점 팝업이 열려 있었다면 닫음(보석 색 팝업은 그대로 둠)
+    pinsBox.textContent="";rowsBox.textContent="";
+    if(!gemGrad.stops.includes(gemGrad.sel))gemGrad.sel=gemGrad.stops[0];
+    gemGrad.stops.forEach(q=>{
+      const pin=document.createElement("div");pin.className="gg-pin";pin.appendChild(document.createElement("i"));q._pin=pin;pinsBox.appendChild(pin);
+      pin.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();select(q);pin.setPointerCapture(e.pointerId);
+        const mv=ev=>{const r=bar.getBoundingClientRect();q.pos=Math.round(clampN((ev.clientX-r.left)/r.width,0,1)*100);posIn.value=q.pos;changed()};
+        const up=()=>{pin.removeEventListener("pointermove",mv);pin.removeEventListener("pointerup",up);pin.removeEventListener("pointercancel",up);render()};
+        pin.addEventListener("pointermove",mv);pin.addEventListener("pointerup",up);pin.addEventListener("pointercancel",up)});
+      const row=document.createElement("div");row.className="gg-row";q._row=row;rowsBox.appendChild(row);
+      row.addEventListener("pointerdown",()=>select(q));
+      const nWrap=document.createElement("label"),posIn=document.createElement("input");nWrap.className="gg-n";posIn.type="number";posIn.min=0;posIn.max=100;posIn.step=1;posIn.value=q.pos;posIn.setAttribute("aria-label","위치 %");
+      nWrap.append(posIn,Object.assign(document.createElement("span"),{textContent:"%"}));
+      posIn.addEventListener("input",()=>{const v=parseFloat(posIn.value);if(isFinite(v)){q.pos=Math.round(clampN(v,0,100));changed()}});
+      posIn.addEventListener("change",()=>{q.pos=Math.round(clampN(parseFloat(posIn.value)||0,0,100));render();changed()});
+      const cWrap=document.createElement("div"),cIn=document.createElement("input"),hIn=document.createElement("input");cWrap.className="gg-col";
+      cIn.type="color";cIn.value=q.hex;cIn.setAttribute("aria-label","색");hIn.type="text";hIn.value=q.hex.slice(1);hIn.maxLength=7;hIn.spellcheck=false;hIn.autocomplete="off";hIn.setAttribute("aria-label","색 HEX 값");
+      cIn.addEventListener("input",()=>{q.hex=cIn.value.toLowerCase();hIn.value=q.hex.slice(1);changed()});
+      hIn.addEventListener("input",()=>{const h=normHex(hIn.value);if(h){q.hex=h;cIn.value=h;changed()}});
+      hIn.addEventListener("blur",()=>{hIn.value=q.hex.slice(1)});
+      cWrap.append(cIn,hIn);q._ui={pos:posIn,c:cIn,h:hIn};
+      const aWrap=document.createElement("label"),aIn=document.createElement("input");aWrap.className="gg-n";aIn.type="number";aIn.min=0;aIn.max=100;aIn.step=1;aIn.value=q.a;aIn.setAttribute("aria-label","불투명도 %");
+      aWrap.append(aIn,Object.assign(document.createElement("span"),{textContent:"%"}));
+      q._ui.a=aIn;
+      aIn.addEventListener("input",()=>{const v=parseFloat(aIn.value);if(isFinite(v)){q.a=Math.round(clampN(v,0,100));changed()}});
+      aIn.addEventListener("change",()=>{aIn.value=q.a});
+      const rm=document.createElement("button");rm.type="button";rm.className="gg-rm";rm.textContent="−";rm.title="이 색 지점 지우기";rm.setAttribute("aria-label","색 지점 지우기");rm.disabled=gemGrad.stops.length<=2;
+      rm.addEventListener("click",()=>{if(gemGrad.stops.length<=2)return;const i=gemGrad.stops.indexOf(q);gemGrad.stops.splice(i,1);gemGrad.sel=gemGrad.stops[Math.max(0,i-1)];render();changed()});
+      row.append(nWrap,cWrap,aWrap,rm);
+    });
+    select(gemGrad.sel);paint();addBtn.disabled=gemGrad.stops.length>=MAXS;
+  }
+  function addAt(pos){if(gemGrad.stops.length>=MAXS)return;const c=at(pos),q={pos,hex:c.hex,a:c.a};gemGrad.stops.push(q);gemGrad.sel=q;render();changed()}
+  bar.addEventListener("pointerdown",e=>{if(e.target!==bar&&e.target!==fill)return;const r=bar.getBoundingClientRect();addAt(Math.round(clampN((e.clientX-r.left)/r.width,0,1)*100))});
+  addBtn.addEventListener("click",()=>{ // 선택한 지점과 다음(없으면 이전) 지점의 가운데에 추가
+    const L=sorted(),i=L.indexOf(gemGrad.sel),j=i<L.length-1?i+1:i-1;addAt(j<0?50:Math.round((L[i].pos+L[j].pos)/2))});
+  function auto(){gemGrad.stops=buildGem.autoStops();gemGrad.custom=false;resetBtn.disabled=true;gemGrad.sel=gemGrad.stops[0];snap();render()}
+  resetBtn.addEventListener("click",()=>{auto();if(st.gem)schedule()}); // 보석 색에 맞춰 다시 만들기
+  // 색 지점을 직접 고치기 전에는 보석 색·빛 대비를 바꾸면 그라디언트도 따라가요 (되돌리기 버튼으로 다시 맞춤)
+  const follow=()=>{ // 보석 색을 바꾸면 그라디언트도 같은 톤으로: 자동 값이면 보석 색에서 다시 계산, 직접 고친 값이면 바꾼 만큼 색상·채도·밝기를 옮김
+    if(!gemGrad.custom){const a=buildGem.autoStops();gemGrad.stops.forEach((q,i)=>{if(a[i]){q.hex=a[i].hex;q.pos=a[i].pos;q.a=a[i].a}});snap()}
+    else{const to=gemHex();gemGrad.stops.forEach(q=>{q.hex=buildGem.toneShift(q.rh||q.hex,gemGrad.refGem||to,to)})}
+    syncRows()};
+  $g("gColor").addEventListener("input",follow);$g("gHex").addEventListener("input",follow);$g("gLight").addEventListener("input",()=>{if(!gemGrad.custom)follow()});
+  // 각도를 만지는 동안: 미리보기를 0프레임(정면)에 멈추고 그라디언트 축을 얇은 선으로 보여줌. 손을 떼면 잠시 뒤 사라지고 재생하던 중이었으면 다시 재생
+  const guide=$g("gradGuide");let gTimer=0,gResume=null;
+  function drawGuide(){const q=buildGem.guide(),f=v=>v.map(n=>n.toFixed(1)),[x1,y1]=f(q.a),[x2,y2]=f(q.b);
+    guide.innerHTML=`<line class="gd-halo" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="gd-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="gd-s" cx="${x1}" cy="${y1}" r="4.5"/><circle class="gd-e" cx="${x2}" cy="${y2}" r="4.5"/>`}
+  function guideOn(){
+    clearTimeout(gTimer);if(gResume===null)gResume=st.playing;
+    if(st.playing){st.playing=false;setPlayUI();if(st.anim)st.anim.pause()}
+    $("scrub").value=0;if(st.anim)st.anim.goToAndStop(0,true);showFrame(0);
+    drawGuide();guide.classList.add("on");
+  }
+  function guideOff(){clearTimeout(gTimer);gTimer=setTimeout(()=>{guide.classList.remove("on");if(gResume&&!st.playing){st.playing=true;setPlayUI();if(st.anim)st.anim.play()}gResume=null},1300)}
+  const angIn=$g("gGradAng");angIn.addEventListener("input",guideOn);angIn.addEventListener("change",guideOff);
+  // 모양: 선형(각도 방향) / 윤곽(윗면 테두리 → 가운데, 보석 모양을 따라)
+  const shapeSel=$g("gGradShape"),angRow=$g("gGradAngRow"),note=$g("ggNote");
+  function shapeUI(){const sh=shapeSel.value==="shape";angRow.style.opacity=sh?".4":"";angRow.querySelector("input").disabled=sh;rowsBox.classList.toggle("noalpha",sh);
+    note.textContent=sh?"윗면 테두리(0%)에서 가운데(100%)로 보석 모양을 따라 칠해져요. 윤곽에서는 불투명도를 쓰지 않아요. 색은 돌 때 빛에 따라 살짝 밝기가 바뀌어요.":"각도 방향으로 칠해져요. 색은 돌 때 빛에 따라 살짝 밝기가 바뀌어요."}
+  shapeSel.addEventListener("input",()=>{if(!gemGrad.custom)auto();shapeUI()});
+  // 기본 색 지점(직접 맞춘 값): 보석 색이 바뀌어도 따라가지 않고, 되돌리기 버튼을 누르면 보석 색에 맞춘 값으로 바뀜
+  gemGrad.stops=[{pos:0,hex:"#edeafc",a:100},{pos:70,hex:"#aa9cfc",a:100},{pos:100,hex:"#8875f9",a:100}];gemGrad.custom=true;resetBtn.disabled=false;gemGrad.sel=gemGrad.stops[0];snap();render();shapeUI();
+  gemGradIO={
+    get:()=>({custom:gemGrad.custom,stops:gemGrad.stops.map(q=>({pos:q.pos,hex:q.hex,a:q.a}))}),
+    set:d=>{
+      const ok=d&&Array.isArray(d.stops)&&d.stops.length>=2&&d.stops.length<=MAXS&&d.stops.every(q=>q&&isFinite(q.pos)&&/^#[0-9a-f]{6}$/i.test(q.hex));
+      if(!ok){auto();return}
+      gemGrad.stops=d.stops.map(q=>({pos:clampN(+q.pos,0,100),hex:q.hex.toLowerCase(),a:clampN(isFinite(q.a)?+q.a:100,0,100)}));
+      gemGrad.custom=d.custom!==false;resetBtn.disabled=!gemGrad.custom;gemGrad.sel=gemGrad.stops[0];snap();render();shapeUI();
+    }
+  };
+}
+// 상단 탭: 기본 / 레벨업(브론즈~플래티넘 하위 탭) / 보석
+function syncTop(){
+  const mode=st.gem?"gem":(st.cur==="base"?"base":"level");
+  document.querySelector('#topTabs [data-tpl="base"]').setAttribute("aria-pressed",mode==="base");
+  document.querySelectorAll("#topTabs [data-top]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.top===mode));
+  document.querySelectorAll("#subTabs [data-tpl]").forEach(x=>x.setAttribute("aria-pressed",mode==="level"&&x.dataset.tpl===st.cur));
+  $("subTabs").hidden=mode!=="level";
+  $("saveAll").hidden=mode!=="level";
+  document.body.classList.toggle("gemMode",st.gem);
+}
+const easeHome=$("rowWind");
+function placeEase(inGem){
+  const box=$("rowEase");
+  if(inGem)$("gemEaseSlot").appendChild(box);
+  else easeHome.parentNode.insertBefore(box,easeHome);
+}
+function enterCoin(key){
+  const was=st.gem;st.gem=false;if(was)placeEase(false);
+  if(key&&st.cur!==key){st.cur=key;loadCtl();regen()}
+  else if(was){loadCtl();regen()}
+  syncTop();
+}
+function enterGem(){
+  if(st.gem)return;st.gem=true;placeEase(true);syncTop();
+  // 이징 컴포넌트에 보석 전용 값을 채움(이벤트가 와도 코인 탭 설정에는 안 들어감)
+  $dom("ease").value=st.gemCfg.ease;$dom("bez").value=st.gemCfg.bez;
+  gemOuts();easeSync();
+  if(st.view==="angle")setView("play");else regen();
+}
+
+// ── JSON 불러오기: 저장할 때 meta.d 에 넣어 둔 설정을 읽어 화면 값에 되돌림 ──
+const okHex=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
+function decItem(it){
+  if(!it||typeof it!=="object")return null;
+  if(typeof it.png==="string"&&/^data:image\/png;base64,/.test(it.png)&&it.w>0&&it.h>0)return{png:it.png,w:+it.w,h:+it.h};
+  if(typeof it.svg==="string"&&/<svg[\s>]/i.test(it.svg)){try{svgSize(it.svg);return{svg:it.svg}}catch(e){}}
+  return null;
+}
+function setVal(id,v,fire){
+  const e=$dom(id);if(!e||v===undefined||v===null)return;
+  if(e.tagName==="SELECT"){if(![...e.options].some(o=>o.value===String(v)))return;e.value=String(v)}
+  else if(e.type==="checkbox")e.checked=!!v;
+  else if(e.type==="color"){if(!okHex(v))return;e.value=v}
+  else e.value=v;
+  if(fire)e.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function applyTab(k,p){
+  const t=st.tpl[k];
+  if(p.cfg&&typeof p.cfg==="object")for(const id in t.cfg){
+    if(!(id in p.cfg))continue;const e=$dom(id),v=p.cfg[id];
+    if(e&&e.tagName==="SELECT"&&![...e.options].some(o=>o.value===String(v)))continue;
+    if(e&&e.type==="range"&&!isFinite(parseFloat(v)))continue;
+    t.cfg[id]=typeof t.cfg[id]==="boolean"?!!v:String(v);
+  }
+  t.color=okHex(p.color)?p.color:null;
+  if(typeof p.fl==="string")t.fl=p.fl;
+  if(typeof p.bl==="string")t.bl=p.bl;
+  t.item=decItem(p.item)||ORIG[k].item;
+  if("back" in p)t.back=p.back===null?null:(decItem(p.back)||ORIG[k].back);else t.back=ORIG[k].back;
+}
+async function applyFlipi(p){
+  if(!p||p.v!==1||(p.t!=="coin"&&p.t!=="gem"))throw new Error("이 설정은 불러올 수 없는 형식이에요.");
+  if(p.t==="coin"&&!KEYS.includes(p.tab))throw new Error("이 설정은 불러올 수 없는 형식이에요.");
+  const c=p.canvas||{};
+  if(c.size>=64&&c.size<=2048)setVal("size",Math.round(c.size),true);
+  if(p.t==="coin"){setVal("res",c.res,true);setVal("fps",c.fps,true)}
+  setVal("edge",c.edge,true);setVal("thick",c.thick,true);setVal("fill",c.fill,true);
+  if(okHex(c.bgColor)){$dom("bgColor").value=c.bgColor;$dom("bgHex").value=c.bgColor}
+  if(["dark","light","check","custom"].includes(c.bg)){document.querySelectorAll("[data-bg]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.bg===c.bg));applyBg()}
+  if(p.t==="gem"){
+    if(typeof p.ease==="string"&&[...$dom("ease").options].some(o=>o.value===p.ease))st.gemCfg.ease=p.ease;
+    if(typeof p.bez==="string"&&/^-?[\d.]+(,-?[\d.]+){3}$/.test(p.bez))st.gemCfg.bez=p.bez;
+    if(!st.gem)enterGem();
+    $dom("ease").value=st.gemCfg.ease;$dom("bez").value=st.gemCfg.bez;
+    const keepLink=gLink;gLink=false; // 높이·너비 비율 고정이 켜져 있어도 저장된 값 그대로 넣음
+    try{GEM_IDS.forEach(id=>setVal(id,p.vals&&p.vals[id],true));if(okHex(p.color)){setVal("gColor",p.color,true);$dom("gHex").value=p.color}}finally{gLink=keepLink}
+    gemGradIO.set(p.grad);
+    gemOuts();easeSync();
+  }else{
+    const k=p.tab,i=KEYS.indexOf(k);
+    applyTab(k,p);
+    if(i>=2&&p.prev&&p.prev.tab===KEYS[i-1]){const q=st.tpl[KEYS[i-1]];q.color=okHex(p.prev.color)?p.prev.color:null;if(typeof p.prev.fl==="string")q.fl=p.prev.fl;q.item=decItem(p.prev.item)||ORIG[KEYS[i-1]].item}
+    st.cur=k;
+    if(st.gem)enterCoin(k);else{loadCtl();syncTop()}
+  }
+  clearTimeout(timer); // 위에서 값을 넣으며 예약된 다시 만들기를 취소(안내 문구가 지워지지 않게)
+  await regen();
+}
+$("loadJson").onclick=()=>$("loadJsonFile").click();
+$("loadJsonFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const say=m=>{$("toast").textContent=m};
+  let j;try{j=JSON.parse(await f.text())}catch(_){say("JSON 파일을 읽을 수 없어요.");return}
+  const d=j&&j.meta&&typeof j.meta.d==="string"&&j.meta.d.startsWith(FMETA)?j.meta.d.slice(FMETA.length):null;
+  if(!d){say("이 JSON에는 Flipi 설정이 들어 있지 않아요. 지금부터 저장하는 JSON에는 설정이 함께 들어가요.");return}
+  try{await applyFlipi(JSON.parse(d));say("JSON에 들어 있던 설정을 불러왔어요.")}catch(err){say(err.message||"설정을 적용할 수 없어요.")}
+};
+
+loadCtl();gemOuts();syncTop();regen();
 }
 </script>
 </body>
